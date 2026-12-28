@@ -3,12 +3,6 @@ name: Build All (APK + EXE)
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '.github/workflows/build-all.yml'
-      - 'android.zip'
-      - 'padlink_pc_app.py'
-      - 'preflight.py'
-      - 'patch_latency.py'
 
 permissions:
   contents: write
