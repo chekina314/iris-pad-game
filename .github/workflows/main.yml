@@ -45,6 +45,13 @@ jobs:
       - name: Controle du projet et correctifs automatiques
         run: python3 preflight.py "$PROJECT_DIR" --fix
 
+      - name: Remplacer l'icone (si icon.png existe)
+        run: |
+          if [ -f icon.png ] && [ -f make_icon.py ]; then
+            pip install pillow
+            python3 make_icon.py "$PROJECT_DIR" icon.png
+          fi
+
       - name: Creer le keystore de debug
         run: |
           cd "$PROJECT_DIR"
@@ -80,7 +87,7 @@ jobs:
       - name: Verifier le fichier de l'application PC
         shell: bash
         run: |
-          [ -f padlink_pc_app.py ] || { echo "ERREUR : padlink_pc_app.py absent de la racine du depot"; ls; exit 1; }
+          [ -f padlink_pc_app.py ] || { echo "ERREUR : padlink_pc_app.py absent de la racine du depot (ou mal nomme)"; ls; exit 1; }
 
       - uses: actions/setup-python@v5
         with:
