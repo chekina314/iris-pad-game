@@ -210,6 +210,24 @@ def clamp(v, lo, hi):
     return max(lo, min(hi, v))
 
 
+def install_vigem():
+    """Lance l'installateur ViGEmBus fourni avec vgamepad."""
+    try:
+        import glob
+        import shutil
+        import importlib.util
+        spec = importlib.util.find_spec("vgamepad")
+        dossier = list(spec.submodule_search_locations)[0]
+        msi = glob.glob(os.path.join(dossier, "**", "*ViGEmBus*x64*.msi"),
+                        recursive=True)[0]
+        os.makedirs(CONFIG_DIR, exist_ok=True)
+        # copie durable : le dossier temporaire du .exe disparait a la fermeture
+        os.startfile(shutil.copy(msi, CONFIG_DIR))
+        return True
+    except Exception:
+        return False
+
+
 class Receiver:
     def __init__(self):
         self.running = False
@@ -243,7 +261,7 @@ class Receiver:
         if self.running:
             return None
         if vg is None:
-            return f"Module vgamepad indisponible : {VG_IMPORT_ERROR}"
+            return f"Pilote ViGEmBus ou module vgamepad indisponible : {VG_IMPORT_ERROR}"
         try:
             self.pad = vg.VX360Gamepad()
         except Exception as e:
@@ -639,8 +657,6 @@ class App(tk.Tk):
         tk.Label(self, text="Manette virtuelle pour PC", bg=self.BG, fg=self.MUTED,
                  font=("Segoe UI", 10)).pack()
 
-        if vg is None:
-            self.warn("Le module vgamepad est absent de cette version.")
         # carte IP
         card = tk.Frame(self, bg=self.PANEL, padx=14, pady=12)
         card.pack(fill="x", padx=16, pady=12)
@@ -752,7 +768,12 @@ class App(tk.Tk):
             self.status.config(text="Erreur : voir ci-dessous", fg="#FF8A80")
             self.rx.log(err)
             if "ViGEmBus" in err:
-                webbrowser.open(VIGEM_URL)
+                from tkinter import messagebox
+                if messagebox.askyesno(APP_NAME, "Le pilote de manette ne répond pas. Installer ViGEmBus maintenant ?"):
+                    if install_vigem():
+                        messagebox.showinfo(APP_NAME, "Terminez l'installation, puis fermez et relancez cette application.")
+                    else:
+                        webbrowser.open(VIGEM_URL)
             return
         self.ip_var.set("   ".join(local_ips()))
         self.btn.config(text="ARRETER", bg="#FF5252")
